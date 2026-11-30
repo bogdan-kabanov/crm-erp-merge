@@ -70,7 +70,7 @@ function build(crm, erp) {
     groups.get(g).push(r);
   });
 
-  const clients = [...groups.values()].map((g) => {
+  let clients = [...groups.values()].map((g) => {
     const latest = g.reduce((a, b) => (b.ts > a.ts ? b : a));
     const uniq = (f) => [...new Set(g.flatMap(f))].filter((k) => !shared.has(k)).sort();
     return {
@@ -80,7 +80,9 @@ function build(crm, erp) {
       amount: g.reduce((s, r) => s + r.amount, 0),
       sources: [...new Set(g.map((r) => r.src))].sort(),
     };
-  }).sort((a, b) => a.name.localeCompare(b.name));
+  });
+  const merged = recs.length - clients.length;
+  clients = clients.filter((c) => c.amount >= 200).sort((a, b) => a.name.localeCompare(b.name));
 
   return {
     clients,
@@ -88,7 +90,7 @@ function build(crm, erp) {
       crm_fetched: crm.length,
       erp_fetched: erp.length,
       records_dropped: dropped,
-      duplicates_merged: recs.length - clients.length,
+      duplicates_merged: merged,
       unique_clients: clients.length,
     },
     _shared: [...shared].sort(),
